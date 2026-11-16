@@ -105,8 +105,20 @@ body {
 
 .ed-meta {
   font-size: 0.6rem; letter-spacing: 0.13em; text-transform: uppercase;
-  color: var(--dim); margin-top: 0.6rem; display: flex; gap: 1.1rem; flex-wrap: wrap;
+  color: var(--dim); margin-top: 0.6rem; display: flex; gap: 1.1rem; flex-wrap: wrap; align-items: center;
 }
+.ed-meta .inc { color: var(--accent); border: 1px solid var(--accent); border-radius: 2px; padding: 1px 6px; letter-spacing: 0.1em; }
+
+.xp-head { display: flex; align-items: center; gap: 1.3rem; }
+.xp-logo {
+  width: 84px; height: 84px; flex: none; border-radius: 12px;
+  background: #fff; border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.xp-logo img { object-fit: contain; }
+.xp-logo.acn img { width: 53px; height: 53px; }
+.xp-logo.jpm img { width: 121px; height: 121px; }
+@media (max-width: 800px) { .xp-logo { width: 68px; height: 68px; } .xp-logo.acn img { width: 43px; height: 43px; } .xp-logo.jpm img { width: 98px; height: 98px; } }
 
 .ed-body { font-size: 1rem; line-height: 1.75; color: var(--body); margin-top: 1rem; max-width: 62ch; }
 
@@ -195,38 +207,52 @@ body {
       <div><span class="dk">Minor</span>Ross School of Business</div>
       <div><span class="dk">University</span>University of Michigan, Ann Arbor</div>
       <div><span class="dk">Email</span><a href="mailto:ethantilak@gmail.com" style="color:var(--accent)">ethantilak@gmail.com</a></div>
+      <div><span class="dk">Phone</span><a href="tel:+19087391995" style="color:var(--accent)">(908) 739-1995</a></div>
     </div>
   </div>
 
-  <div class="ed-figures">
+  <div class="ed-sec-label" style="position:static; margin:2.6rem 0 1.2rem;">Experience</div>
+  <div class="ed-figures" style="margin:0 0 1rem; align-items:start;">
     <figure class="ed-portrait">
       <img src="assets/images/tempHomeMenuImg.jpg" alt="Ethan Tilak">
     </figure>
     <div>
-      <div class="ed-stats">
-        <div class="ed-stat"><div class="v">3.98</div><div class="l">GPA / 4.00</div></div>
-        <div class="ed-stat"><div class="v">Top 5%</div><div class="l">Branstrom Prize</div></div>
-        <div class="ed-stat"><div class="v">4</div><div class="l">Semesters Honors</div></div>
-      </div>
-      <p class="ed-honors">William J. Branstrom Freshman Prize (top 5% of class); James B. Angell Scholar; University Honors, 4 semesters.</p>
-    </div>
-  </div>
-
-  <section class="ed-sec">
-    <div class="ed-sec-label">Experience</div>
-    <div>
       <div class="ed-entry">
-        <h3>Accenture, Boston, MA</h3>
-        <div class="ed-meta"><span>Tech Architecture Intern</span><span>Summer 2026</span></div>
+        <div class="xp-head">
+          <div class="xp-logo jpm"><img src="assets/logos/chase.webp" alt="JPMorganChase"></div>
+          <div>
+            <h3>JPMorganChase, New York, NY</h3>
+            <div class="ed-meta"><span class="inc">Incoming</span><span>Data Science · Data &amp; AI Team</span><span>Summer 2027</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ed-entry">
+        <div class="xp-head">
+          <div class="xp-logo acn"><img src="assets/logos/accenture.svg" alt="Accenture"></div>
+          <div>
+            <h3>Accenture, Boston, MA</h3>
+            <div class="ed-meta"><span>Tech Architecture Intern</span><span>Summer 2026</span></div>
+          </div>
+        </div>
         <ul class="bullets">
-          <li>Automated enrichment of Collibra's data catalog with a Python + Snowflake workflow that programmatically generated and inserted SharePoint asset links across 30+ records, replacing a manual process with 100% accuracy</li>
-          <li>Engineered programmatic sanitization guardrails within the extraction workflow, masking PII and ensuring zero exposure of sensitive data to enterprise LLMs</li>
+          <li>Built a Python pipeline that pulled metadata from Snowflake, fetched matching files via the SharePoint API, and inserted the links into Collibra, replacing a manual process with 100% accuracy across 30+ records (projected to reach 120 by end of year)</li>
+          <li>Built an automatic PII-masking layer that scrubs sensitive fields before records are sent to enterprise LLMs, closing a data-exposure risk in the pipeline</li>
           <li>Wrote validation and audit scripts that automatically checked every generated link against its source record, catching discrepancies before deployment and ensuring full data integrity</li>
-          <li>Designed the full-stack system architecture and supply chain routing logic for a conceptual reverse-logistics C2C marketplace; awarded recognition out of 30+ teams and pitched to an audience of 400+</li>
+          <li>Placed 1st out of 65 teams in hackathon to design full-stack prototype for a non-profit organization using Python, PostgreSQL, and React and a RAG framework</li>
         </ul>
       </div>
     </div>
-  </section>
+  </div>
+
+  <div style="margin: 2.4rem 0 1rem; max-width: 680px;">
+    <div class="ed-stats">
+      <div class="ed-stat"><div class="v">3.98</div><div class="l">GPA / 4.00</div></div>
+      <div class="ed-stat"><div class="v">Top 5%</div><div class="l">Branstrom Prize</div></div>
+      <div class="ed-stat"><div class="v">4</div><div class="l">Semesters Honors</div></div>
+    </div>
+    <p class="ed-honors">William J. Branstrom Freshman Prize (top 5% of class); James B. Angell Scholar; University Honors, 4 semesters.</p>
+  </div>
 
   <section class="ed-sec">
     <div class="ed-sec-label">Projects</div>
@@ -283,11 +309,11 @@ body {
   <section class="ed-sec">
     <div class="ed-sec-label">Skills</div>
     <div>
-      <div class="ed-skill"><span class="dk">Languages</span><p>Python · C/C++23 · Kotlin · HTML · CSS · JavaScript/TypeScript · Java · SQL · Go · R · PHP · Shell Scripts · Assembly</p></div>
-      <div class="ed-skill"><span class="dk">Web &amp; Backend</span><p>React · Node.js · FastAPI · REST/JSON APIs</p></div>
-      <div class="ed-skill"><span class="dk">ML &amp; Data</span><p>PyTorch · Torchvision · Pandas · NumPy · scikit-learn</p></div>
-      <div class="ed-skill"><span class="dk">Databases &amp; Cloud</span><p>AWS · PostgreSQL/pgvector · MySQL · SQLite · Snowflake · Azure</p></div>
-      <div class="ed-skill"><span class="dk">Systems &amp; Tools</span><p>Git · Docker · Tree-sitter · GDB · Ghidra · Postman · Linux/WSL · Claude Code · Codex</p></div>
+      <div class="ed-skill"><span class="dk">Languages</span><p>Python · C/C++23 · SQL · HTML · CSS · JavaScript/TypeScript · Java · Go · R · PHP · Shell Scripts · Assembly</p></div>
+      <div class="ed-skill"><span class="dk">Web &amp; Backend</span><p>Flask · React · Node.js · Express · FastAPI · REST/JSON APIs</p></div>
+      <div class="ed-skill"><span class="dk">ML &amp; Data</span><p>PyTorch · Torchvision · Pandas · NumPy · scikit-learn · RStudio · Tidyverse · Power BI</p></div>
+      <div class="ed-skill"><span class="dk">Databases &amp; Cloud</span><p>PostgreSQL/pgvector · MySQL · SQLite · SQL*Plus · Snowflake · AWS</p></div>
+      <div class="ed-skill"><span class="dk">Systems &amp; Tools</span><p>Git · GitHub · Docker · Tree-sitter · GDB · Ghidra · Postman · Linux/WSL · Claude Code · Codex</p></div>
     </div>
   </section>
 

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flow Field — Ethan Tilak</title>
+<link rel="icon" href="assets/icons/icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #05070f; }
+  canvas { display: block; position: fixed; inset: 0; }
+
+  .ui {
+    position: fixed; z-index: 2; left: 2rem; bottom: 1.8rem;
+    font-family: 'Libre Franklin', -apple-system, Segoe UI, sans-serif;
+    color: #cfe3ff; pointer-events: none; user-select: none;
+  }
+  .ui h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.02em; }
+  .ui p { font-size: 0.72rem; font-weight: 300; color: #7f93b5; margin-top: 0.35rem; letter-spacing: 0.04em; }
+  .ui b { color: #cfe3ff; font-weight: 600; }
+
+  .controls {
+    position: fixed; z-index: 2; right: 1.6rem; top: 1.4rem;
+    display: flex; gap: 0.6rem; pointer-events: auto;
+  }
+  .controls button {
+    font-family: 'Libre Franklin', sans-serif; font-size: 0.64rem;
+    letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600;
+    color: #9fb4d6; background: rgba(159,180,214,0.06);
+    border: 1px solid rgba(159,180,214,0.22); border-radius: 3px;
+    padding: 0.5rem 0.85rem; cursor: pointer; transition: all 0.18s; backdrop-filter: blur(6px);
+  }
+  .controls button:hover { color: #fff; border-color: rgba(159,180,214,0.6); background: rgba(159,180,214,0.14); }
+  .home { position: fixed; z-index: 2; left: 2rem; top: 1.4rem; pointer-events: auto;
+    font-family: 'Libre Franklin', sans-serif; font-size: 0.64rem; letter-spacing: 0.14em;
+    text-transform: uppercase; font-weight: 600; color: #7f93b5; text-decoration: none; transition: color 0.18s; }
+  .home:hover { color: #fff; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<a class="home" href="index.html">← Home</a>
+<div class="controls">
+  <button id="palette">Shift palette</button>
+  <button id="burst">Burst</button>
+  <button id="clear">Clear</button>
+</div>
+<div class="ui">
+  <h1>Flow Field</h1>
+  <p><b>Move</b> the cursor to disturb the current · <b>click</b> to inject particles</p>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d', { alpha: false });
+let W, H, DPR;
+
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = canvas.width = Math.floor(innerWidth * DPR);
+  H = canvas.height = Math.floor(innerHeight * DPR);
+  canvas.style.width = innerWidth + 'px';
+  canvas.style.height = innerHeight + 'px';
+  ctx.fillStyle = '#05070f';
+  ctx.fillRect(0, 0, W, H);
+}
+addEventListener('resize', resize);
+resize();
+
+const mouse = { x: -9999, y: -9999, active: false };
+addEventListener('mousemove', e => { mouse.x = e.clientX * DPR; mouse.y = e.clientY * DPR; mouse.active = true; });
+addEventListener('mouseleave', () => { mouse.active = false; });
+addEventListener('touchmove', e => {
+  const t = e.touches[0]; mouse.x = t.clientX * DPR; mouse.y = t.clientY * DPR; mouse.active = true;
+}, { passive: true });
+
+// smooth pseudo-noise flow field from layered trig (cheap curl-like motion)
+let t = 0;
+let hueBase = 205;      // palette anchor
+const SCALE = 0.0016;
+function fieldAngle(x, y) {
+  const n = Math.sin(x * SCALE + t * 0.00035)
+          + Math.cos(y * SCALE * 1.15 - t * 0.00042)
+          + Math.sin((x + y) * SCALE * 0.6 + t * 0.00055)
+          + Math.cos((x - y) * SCALE * 0.9 - t * 0.0003);
+  return n * 1.35;
+}
+
+class P {
+  constructor(x, y) { this.spawn(x, y); }
+  spawn(x, y) {
+    this.x = x ?? Math.random() * W;
+    this.y = y ?? Math.random() * H;
+    this.vx = 0; this.vy = 0;
+    this.life = 0;
+    this.max = 120 + Math.random() * 220;
+    this.w = 0.6 + Math.random() * 1.2;
+  }
+  step() {
+    const a = fieldAngle(this.x, this.y);
+    let ax = Math.cos(a), ay = Math.sin(a);
+
+    if (mouse.active) {
+      const dx = this.x - mouse.x, dy = this.y - mouse.y;
+      const d2 = dx * dx + dy * dy;
+      const R = 160 * DPR;
+      if (d2 < R * R) {
+        const d = Math.sqrt(d2) || 1;
+        // tangential swirl + gentle push outward
+        ax += (-dy / d) * 2.4 + (dx / d) * 0.8;
+        ay += ( dx / d) * 2.4 + (dy / d) * 0.8;
+      }
+    }
+
+    this.vx = this.vx * 0.86 + ax * 0.5;
+    this.vy = this.vy * 0.86 + ay * 0.5;
+    const px = this.x, py = this.y;
+    this.x += this.vx; this.y += this.vy;
+    this.life++;
+
+    const speed = Math.hypot(this.vx, this.vy);
+    const hue = (hueBase + speed * 26 + this.y / H * 50) % 360;
+    ctx.strokeStyle = `hsla(${hue}, 85%, ${55 + speed * 6}%, 0.5)`;
+    ctx.lineWidth = this.w * DPR;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(this.x, this.y);
+    ctx.stroke();
+
+    if (this.life > this.max || this.x < 0 || this.x > W || this.y < 0 || this.y > H) {
+      this.spawn();
+    }
+  }
+}
+
+let particles = [];
+const COUNT = Math.round((innerWidth * innerHeight) / 2200);
+for (let i = 0; i < COUNT; i++) particles.push(new P());
+
+function frame() {
+  t += 16;
+  // fade previous frame for trails
+  ctx.fillStyle = 'rgba(5, 7, 15, 0.06)';
+  ctx.fillRect(0, 0, W, H);
+  for (const p of particles) p.step();
+  requestAnimationFrame(frame);
+}
+frame();
+
+// interactions
+function burstAt(x, y, n = 160) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, r = Math.random() * 40 * DPR;
+    particles.push(new P(x + Math.cos(a) * r, y + Math.sin(a) * r));
+  }
+  if (particles.length > COUNT * 4) particles.splice(0, particles.length - COUNT * 4);
+}
+addEventListener('click', e => burstAt(e.clientX * DPR, e.clientY * DPR));
+document.getElementById('burst').addEventListener('click', e => { e.stopPropagation(); burstAt(W / 2, H / 2, 400); });
+document.getElementById('palette').addEventListener('click', e => { e.stopPropagation(); hueBase = (hueBase + 60) % 360; });
+document.getElementById('clear').addEventListener('click', e => {
+  e.stopPropagation(); ctx.fillStyle = '#05070f'; ctx.fillRect(0, 0, W, H);
+});
+</script>
+</body>
+</html>
