@@ -80,3 +80,4 @@ A log of every cat that has served as the secret Eva page background.
 - 2026-12-04 - [TheCatAPI (640x427)](https://cdn2.thecatapi.com/images/MjA4Njg5Mw.jpg)
 - 2026-12-05 - [TheCatAPI (1920x1080)](https://cdn2.thecatapi.com/images/Gcx2BUQkH.png)
 - 2026-12-06 - [TheCatAPI (1080x1080)](https://cdn2.thecatapi.com/images/q95bpC4ct.jpg)
+- 2026-12-08 - [TheCatAPI (3264x2448)](https://cdn2.thecatapi.com/images/MTg0MzU1MA.jpg)
