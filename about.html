@@ -65,12 +65,11 @@ body {
 }
 
 .ed-deck {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 1.5rem; margin-top: 1.6rem;
+  display: flex; flex-wrap: nowrap; gap: 1.1rem; margin-top: 1.3rem; align-items: baseline;
 }
 
-.ed-deck div { font-size: 0.92rem; line-height: 1.55; }
-.ed-deck .dk { font-size: 0.58rem; letter-spacing: 0.16em; }
+.ed-deck div { font-size: clamp(0.5rem, 1vw, 0.66rem); line-height: 1.4; white-space: nowrap; }
+.ed-deck .dk { display: inline; margin: 0 0.3rem 0 0; font-size: 0.86em; letter-spacing: 0.08em; }
 
 .ed-figures {
   display: grid; grid-template-columns: 290px 1fr;
@@ -117,8 +116,9 @@ body {
 }
 .xp-logo img { object-fit: contain; }
 .xp-logo.acn img { width: 53px; height: 53px; }
-.xp-logo.jpm img { width: 121px; height: 121px; }
-@media (max-width: 800px) { .xp-logo { width: 68px; height: 68px; } .xp-logo.acn img { width: 43px; height: 43px; } .xp-logo.jpm img { width: 98px; height: 98px; } }
+.xp-logo.bx { background: #000; }
+.xp-logo.bx img { width: 76px; height: auto; }
+@media (max-width: 800px) { .xp-logo { width: 68px; height: 68px; } .xp-logo.acn img { width: 43px; height: 43px; } .xp-logo.bx img { width: 62px; } }
 
 .ed-body { font-size: 1rem; line-height: 1.75; color: var(--body); margin-top: 1rem; max-width: 62ch; }
 
@@ -177,6 +177,7 @@ body {
   .ed-sec { grid-template-columns: 1fr; gap: 1.2rem; }
   .ed-sec-label { position: static; }
   .ed-cols { column-count: 1; }
+  .ed-deck { flex-wrap: wrap; }
 }
 
 @media (max-width: 620px) {
@@ -187,11 +188,10 @@ body {
 <body>
 
 <nav class="topbar">
-  <a href="index.html">Home</a>
-  <a href="old-tech.html">Old Tech</a>
-  <a href="music.html">Music</a>
-  <a href="projects.html">Projects</a>
   <a href="about.html" class="active">About</a>
+  <a href="projects.html">Projects</a>
+  <a href="index.html">Home</a>
+  <a href="old-tech.html">Hobbies</a>
 </nav>
 
 <div class="ed">
@@ -219,9 +219,9 @@ body {
     <div>
       <div class="ed-entry">
         <div class="xp-head">
-          <div class="xp-logo jpm"><img src="assets/logos/chase.webp" alt="JPMorganChase"></div>
+          <div class="xp-logo bx"><img src="assets/logos/blackstone.webp" alt="Blackstone"></div>
           <div>
-            <h3>JPMorganChase, New York, NY</h3>
+            <h3>Blackstone, New York, NY</h3>
             <div class="ed-meta"><span class="inc">Incoming</span><span>Data Science · Data &amp; AI Team</span><span>Summer 2027</span></div>
           </div>
         </div>
